@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e1018">
+  <title>مصاريفي — تطبيق إدارة الميزانية</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+  <div class="phone" aria-label="نموذج تطبيق مصاريفي">
+    <div class="status">
+      <span id="clock">9:41</span>
+      <span class="status-icons">▮▮▮ ◉ ▰</span>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <main class="scroll" id="homeView">
+      <header class="head">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2" y="6" width="20" height="14" rx="3"/>
+              <path d="M16 13h2M2 10h20" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1>مصاريفي</h1>
+            <p>تحكّم بميزانيتك بذكاء</p>
+          </div>
+        </div>
+        <button class="avatar" id="quickAddIncome" title="إضافة دخل سريع" aria-label="إضافة دخل">+</button>
+      </header>
+
+      <p class="date-label" id="todayDate">اليوم</p>
+      <div class="title-row">
+        <h2>ملخص الصرف</h2>
+        <span class="count" id="countLabel">0 عمليات</span>
+      </div>
+
+      <section class="widget" aria-label="ملخص الميزانية">
+        <div class="widget-top">
+          <span class="widget-kicker">إجمالي المصروفات</span>
+          <span class="widget-badge" id="budgetPercent">0% من الحد</span>
+        </div>
+        <div class="widget-amount" id="totalExpenses">0 ₪</div>
+        <div class="widget-sub" id="remainingText">المتبقي من الميزانية: 3,000 ₪</div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="widget-foot">
+          <span>الحد الشهري: <strong id="limitLabel" style="color:#fff">3,000 ₪</strong></span>
+          <span id="netBalance">الصافي: 0 ₪</span>
+        </div>
+      </section>
+
+      <div class="mini-stats">
+        <div class="mini-card">
+          <span>إجمالي الدخل</span>
+          <strong class="income-val" id="totalIncome">0 ₪</strong>
+        </div>
+        <div class="mini-card">
+          <span>إجمالي المصروف</span>
+          <strong class="expense-val" id="miniExpense">0 ₪</strong>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input class="search-input" id="searchInput" type="search" placeholder="ابحث عن عملية أو فئة...">
+      </div>
+
+      <div class="section-head">
+        <h3>العمليات</h3>
+        <div class="filter-group" id="typeFilters">
+          <button class="chip active" data-type="all">الكل</button>
+          <button class="chip" data-type="expense">مصروف</button>
+          <button class="chip" data-type="income">دخل</button>
+        </div>
+      </div>
+
+      <section id="txList">
+        <div class="empty" id="emptyState">
+          <div class="empty-mark">₪</div>
+          <strong>لا توجد عمليات مطابقة</strong>
+          اضغط «عملية جديدة» وسجّل مصروفك أو دخلك الأول
+        </div>
+      </section>
+    </main>
+
+    <!-- شاشة التحليل -->
+    <main class="scroll view-hidden" id="statsView">
+      <header class="head">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1>مصاريفي</h1>
+            <p>تحليل الفئات</p>
+          </div>
+        </div>
+      </header>
+      <h2 style="font-size:24px;margin:10px 0 12px">توزيع المصروفات</h2>
+      <div class="card-box" id="categoryBreakdown"></div>
+    </main>
+
+    <!-- شاشة الإعدادات -->
+    <main class="scroll view-hidden" id="settingsView">
+      <header class="head">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1>مصاريفي</h1>
+            <p>إدارة البيانات والميزانية</p>
+          </div>
+        </div>
+      </header>
+      <h2 style="font-size:24px;margin:10px 0 12px">الإعدادات</h2>
+
+      <div class="card-box">
+        <strong>الحد الشهري للمصروفات (₪)</strong>
+        <input class="text-input" id="budgetInput" type="number" min="100" step="50" style="margin:10px 0">
+        <button class="save" id="saveBudgetBtn" type="button">حفظ الميزانية</button>
+      </div>
+
+      <div class="card-box">
+        <strong>إضافة فئة مخصصة</strong>
+        <div class="row-fields" style="margin-top:10px">
+          <input class="text-input" id="newCatName" placeholder="اسم الفئة (مثلاً: صحة)" maxlength="18">
+          <input class="text-input" id="newCatIcon" placeholder="رمز (مثلاً: 💊)" maxlength="4">
+        </div>
+        <button class="btn-secondary" id="addCatBtn" type="button">إضافة الفئة</button>
+      </div>
+
+      <div class="card-box">
+        <strong>النسخ الاحتياطي وإعادة الضبط</strong>
+        <span>احفظ نسخة من بياناتك بصيغة JSON أو امسح السجل المحلي بالكامل.</span>
+        <button class="btn-secondary" id="exportBtn" type="button">تصدير البيانات (JSON)</button>
+        <button class="btn-danger" id="resetBtn" type="button">مسح جميع العمليات</button>
+      </div>
+    </main>
+
+    <button class="fab" id="newBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+      </svg>
+      عملية جديدة
+    </button>
+
+    <nav class="bottom" aria-label="التنقل">
+      <button class="nav active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" stroke-linejoin="round"/>
+        </svg>
+        الرئيسية
+      </button>
+      <button class="nav" data-tab="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke-linecap="round"/>
+        </svg>
+        التحليل
+      </button>
+      <button class="nav" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6L7.8 15a8 8 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a8 8 0 0 1-.1 1.8Z" stroke-linejoin="round"/>
+        </svg>
+        الإعدادات
+      </button>
+    </nav>
+
+    <!-- نافذة إضافة / تعديل عملية -->
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <form class="sheet" id="txForm">
+        <div class="handle"></div>
+        <div class="sheet-head">
+          <h2 id="formTitle">إضافة عملية</h2>
+          <button type="button" class="close" id="closeBtn" aria-label="إغلاق">×</button>
+        </div>
+
+        <div class="type-switch" id="typeSwitch">
+          <button type="button" class="type-btn active exp" data-type="expense">مصروف (-)</button>
+          <button type="button" class="type-btn inc" data-type="income">دخل (+)</button>
+        </div>
+
+        <label class="field">
+          <span class="field-label">الوصف</span>
+          <input class="text-input" id="txTitle" placeholder="مثلاً: راتب، قهوة، وقود" maxlength="60" required>
+        </label>
+
+        <div class="field" id="catField">
+          <span class="field-label">الفئة</span>
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+
+        <div class="row-fields">
+          <label class="field">
+            <span class="field-label">المبلغ (₪)</span>
+            <input class="text-input" id="txAmount" type="number" min="0.5" step="0.5" placeholder="50" required>
+          </label>
+          <label class="field">
+            <span class="field-label">التاريخ</span>
+            <input class="text-input" id="txDate" type="date" required>
+          </label>
+        </div>
+
+        <button class="save" id="submitBtn" type="submit">حفظ العملية</button>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
